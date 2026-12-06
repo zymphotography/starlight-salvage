@@ -49,6 +49,7 @@ function ensureAudio() {
 // The log drives the sounds: a new line means something happened.
 let seenLog = 0;
 let seenHull = 3;
+let seenWon = false;
 function playCues() {
   if (world.log.length > seenLog) {
     const line = world.log[world.log.length - 1];
@@ -58,7 +59,12 @@ function playCues() {
     seenLog = world.log.length;
   }
   if (world.hull < seenHull) { beep(110, 0.35, 'sawtooth', 0.1); seenHull = world.hull; }
-  if (world.mode === 'won' && seenLog === world.log.length) { /* fanfare once */ }
+  if (world.mode === 'won' && !seenWon) {
+    seenWon = true;
+    beep(523, 0.2, 'sine', 0.09);
+    setTimeout(() => beep(659, 0.2, 'sine', 0.09), 120);
+    setTimeout(() => beep(784, 0.35, 'sine', 0.1), 240);
+  }
 }
 
 let paused = false;
@@ -84,6 +90,7 @@ if (shot) {
         startMission(world);
         seenLog = world.log.length;
         seenHull = world.hull;
+        seenWon = false;
         announce('Mission started. Survey all five planets.');
       }
     }
@@ -113,6 +120,7 @@ if (shot) {
       startMission(world);
       seenLog = world.log.length;
       seenHull = world.hull;
+      seenWon = false;
     }
   });
   requestAnimationFrame(frame);

@@ -121,14 +121,18 @@ export function createRenderer(canvas) {
       ctx.stroke();
       ctx.restore();
     }
-    // Name and kind under the world.
+    // Name and kind under the world — unless the mission log panel
+    // (bottom left) would cover them, then they go above it.
+    const labelAbove = p.y + p.r + 37 > FIELD.height - 120 && p.x < 444;
+    const nameY = labelAbove ? p.y - p.r - 34 : p.y + p.r + 20;
+    const kindY = labelAbove ? p.y - p.r - 17 : p.y + p.r + 37;
     ctx.fillStyle = PALETTE.text;
     ctx.font = `600 14px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(p.name, p.x, p.y + p.r + 20);
+    ctx.fillText(p.name, p.x, nameY);
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `12px ${FONT}`;
-    ctx.fillText(p.surveyed ? 'SURVEYED ✓' : p.kind, p.x, p.y + p.r + 37);
+    ctx.fillText(p.surveyed ? 'SURVEYED ✓' : p.kind, p.x, kindY);
     // Survey progress ring while the lock holds.
     if (!p.surveyed && p.survey > 0) {
       ctx.strokeStyle = PALETTE.accent;
@@ -138,7 +142,7 @@ export function createRenderer(canvas) {
       ctx.stroke();
       ctx.fillStyle = PALETTE.accent;
       ctx.font = `600 12px ${FONT}`;
-      ctx.fillText('SURVEYING…', p.x, p.y - p.r - 16);
+      ctx.fillText('SURVEYING…', p.x, labelAbove ? p.y - p.r - 51 : p.y - p.r - 16);
     }
   }
 
@@ -252,17 +256,18 @@ export function createRenderer(canvas) {
     }
   }
 
-  function drawCenter(title, lines, accent) {
+  function drawCenter(title, lines, accent, dy) {
+    const y0 = dy || 0;
     ctx.fillStyle = 'rgba(3, 5, 14, 0.62)';
     ctx.fillRect(0, 0, FIELD.width, FIELD.height);
     ctx.textAlign = 'center';
     ctx.fillStyle = accent;
     ctx.font = `700 54px ${FONT}`;
-    ctx.fillText(title, FIELD.width / 2, 250);
+    ctx.fillText(title, FIELD.width / 2, 250 + y0);
     ctx.fillStyle = PALETTE.text;
     ctx.font = `17px ${FONT}`;
     lines.forEach((line, i) => {
-      ctx.fillText(line, FIELD.width / 2, 300 + i * 30);
+      ctx.fillText(line, FIELD.width / 2, 300 + y0 + i * 30);
     });
   }
 
@@ -354,7 +359,7 @@ export function createRenderer(canvas) {
           'Dodge the asteroids, grab the salvage, and mind your fuel.',
           '',
           'Press SPACE to launch',
-        ], PALETTE.accent);
+        ], PALETTE.accent, -40);
         if (world.best > 0) {
           ctx.fillStyle = PALETTE.gold;
           ctx.font = `600 16px ${FONT}`;
@@ -367,7 +372,7 @@ export function createRenderer(canvas) {
           `SCORE  ${world.score}      Best  ${world.best}`,
           '',
           'Press R to fly again',
-        ], PALETTE.gold);
+        ], PALETTE.gold, -40);
       } else if (world.mode === 'lost') {
         drawCenter('MISSION LOST', [
           world.endReason,
@@ -375,7 +380,7 @@ export function createRenderer(canvas) {
           `SCORE  ${world.score}      Best  ${world.best}`,
           '',
           'Press R to fly again',
-        ], PALETTE.danger);
+        ], PALETTE.danger, -40);
       }
     },
   };

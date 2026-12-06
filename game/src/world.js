@@ -102,6 +102,9 @@ export function startMission(world) {
   world.data = 0;
   world.surveyedCount = 0;
   world.score = 0;
+  world.flash = '';
+  world.flashTime = 0;
+  world.shake = 0;
   world.ship.x = FIELD.width / 2;
   world.ship.y = FIELD.height - 90;
   world.ship.vx = 0;
@@ -167,6 +170,7 @@ function surveyPlanet(world, planet, dt) {
 }
 
 function collideAsteroids(world, dt) {
+  if (world.mode !== 'playing') return;
   const ship = world.ship;
   if (ship.invuln > 0) return;
   for (const rock of world.asteroids) {
